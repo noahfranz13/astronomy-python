@@ -36,6 +36,12 @@ def reflex_correct(coords, galactocentric_frame=None):
 
     v_sun = galactocentric_frame.galcen_v_sun
 
+    # astropy >= 8 gives a CartesianRepresentation
+    # older versions give a CartesianDifferential
+    # We need to convert between them to handle all versions of astropy
+    if not isinstance(v_sun, coord.CartesianDifferential):
+	v_sun = coord.CartesianDifferential(v_sun.xyz)
+
     observed = c.transform_to(galactocentric_frame)
     rep = observed.cartesian.without_differentials()
     rep = rep.with_differentials(observed.cartesian.differentials["s"] + v_sun)
